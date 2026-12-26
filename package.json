@@ -1,0 +1,27 @@
+{
+  "name": "stealth-wallet-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Universal zero-click stealth receive widget, EIP-5792 batching, EIP-3668 ENS CCIP-Read resolver, and single-file offline IPFS build.",
+  "author": "Sirius (@siriusthemaster)",
+  "license": "MIT",
+  "scripts": {
+    "build:offline": "node packages/offline-html/scripts/build-offline.mjs",
+    "test:ts": "vitest run",
+    "test:sol": "cd packages/ccip-resolver && forge test -vv",
+    "verify:llms": "node scripts/verify-llms.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build:offline && pnpm run typecheck && pnpm run test:ts && pnpm run test:sol && pnpm run verify:llms"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.7.1",
+    "@noble/secp256k1": "^2.2.3"
+  }
+}

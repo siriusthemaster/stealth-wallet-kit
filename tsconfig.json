@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "packages/widget/src/**/*.ts",
+    "packages/widget/test/**/*.ts",
+    "packages/ccip-resolver/src/**/*.ts",
+    "packages/ccip-resolver/test/**/*.ts",
+    "packages/offline-html/src/**/*.ts",
+    "packages/offline-html/test/**/*.ts"
+  ]
+}

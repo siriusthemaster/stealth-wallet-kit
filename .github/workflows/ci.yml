@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:offline
+      - run: pnpm run typecheck
+      - run: pnpm run test:ts
+      - name: Commit-SHA-seeded Foundry fuzz & unit tests
+        working-directory: packages/ccip-resolver
+        run: |
+          SEED="0x$(echo "$GITHUB_SHA" | cut -c1-16)"
+          forge test --fuzz-seed "$SEED" -vv
+      - run: pnpm run verify:llms

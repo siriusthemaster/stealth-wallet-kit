@@ -1,0 +1,7 @@
+node_modules/
+.pnpm-store/
+packages/ccip-resolver/out/
+packages/ccip-resolver/cache/
+packages/ccip-resolver/broadcast/
+*.log
+.DS_Store

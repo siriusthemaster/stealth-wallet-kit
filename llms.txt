@@ -1,0 +1,81 @@
+# stealth-wallet-kit
+> Universal zero-click stealth receive widget, EIP-5792 batching, EIP-3668 ENS CCIP-Read resolver, and single-file offline IPFS build.
+> Author: Sirius (@siriusthemaster)
+
+## Files
+- package.json
+- README.md
+- llms.txt
+- packages/widget/src/config.ts
+- packages/widget/src/stealth.ts
+- packages/widget/src/rpc.ts
+- packages/widget/src/eip5792.ts
+- packages/widget/src/flow.ts
+- packages/widget/src/widget.ts
+- packages/widget/src/index.ts
+- packages/ccip-resolver/contracts/StealthOffchainResolver.sol
+- packages/ccip-resolver/src/eip712.ts
+- packages/ccip-resolver/src/gateway.ts
+- packages/ccip-resolver/src/client.ts
+- packages/ccip-resolver/src/index.ts
+- packages/offline-html/src/offline-app.ts
+- packages/offline-html/scripts/build-offline.mjs
+- dist-ipfs/stealth-receive-offline.html
+- dist-ipfs/stealth-receive-offline.sha256
+- scripts/verify-llms.mjs
+
+## Exports: packages/widget/src/index.ts
+- VERIFIED_DEPLOYMENTS
+- verifyChainAndDeploymentConfig
+- assertVerifiedDeploymentConfig
+- generateStealthMetaAddress
+- parseStealthMetaAddress
+- deriveStealthAddress
+- deriveVerifiedStealthAddress
+- checkStealthAnnouncement
+- computeStealthPrivateKey
+- inspectAccountCode
+- fetchExplorerApi
+- buildStealthPaymentCalls
+- encodeErc5564AnnounceCalldata
+- encodeErc20TransferCalldata
+- supportsEip5792AtomicBatch
+- submitStealthPaymentWithEip5792
+- MonotonicStatusLine
+- MonotonicStatusError
+- DualFinishPaymentController
+- createMemoryStorage
+- EphemeralPayElement
+- registerEphemeralPayWidget
+
+## Exports: packages/ccip-resolver/src/index.ts
+- computeDomainSeparator
+- computeResolutionDigest
+- signDigestEip712
+- recoverSignerFromDigest
+- abiEncodeGatewayResponse
+- abiDecodeGatewayResponse
+- verifyGatewayResponse
+- encodeResolveCallData
+- decodeResolveCallData
+- dnsEncodeName
+- dnsDecodeName
+- StealthCcipGateway
+- StealthCcipClient
+
+## Contracts: packages/ccip-resolver/contracts/StealthOffchainResolver.sol
+- StealthOffchainResolver
+- OffchainLookup
+- resolve
+- resolveWithProof
+- computeResolutionDigest
+- domainSeparator
+- supportsInterface
+
+## Commands
+- pnpm run build:offline
+- pnpm run typecheck
+- pnpm run test:ts
+- pnpm run test:sol
+- pnpm run verify:llms
+- pnpm test
