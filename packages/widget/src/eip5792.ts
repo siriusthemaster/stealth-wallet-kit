@@ -164,7 +164,7 @@ export async function supportsEip5792AtomicBatch(
   }
 }
 
-function isUnsupportedRpcMethodError(err: unknown): boolean {
+export function isUnsupportedRpcMethodError(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
   const e = err as { code?: number; message?: string };
   if (e.code === -32601 || e.code === 4200) return true;
@@ -172,7 +172,7 @@ function isUnsupportedRpcMethodError(err: unknown): boolean {
   return msg.includes("method not found") || msg.includes("unsupported") || msg.includes("wallet_sendcalls");
 }
 
-function extractBatchId(raw: unknown): string {
+export function extractBatchId(raw: unknown): string {
   if (typeof raw === "string") return raw;
   if (raw && typeof raw === "object" && typeof (raw as { id?: unknown }).id === "string") {
     return (raw as { id: string }).id;
@@ -180,7 +180,7 @@ function extractBatchId(raw: unknown): string {
   throw new Error("Unexpected wallet_sendCalls response shape.");
 }
 
-async function pollCallsStatus(
+export async function pollCallsStatus(
   provider: JsonRpcProvider,
   batchId: string,
   pollIntervalMs: number,
@@ -228,6 +228,7 @@ export async function submitStealthPaymentWithEip5792(
   const hasEip5792 = await supportsEip5792AtomicBatch(provider, params.from, params.chainId);
 
   if (hasEip5792) {
+    let batchId: string | undefined;
     try {
       const sendRes = await provider.request({
         method: "wallet_sendCalls",
@@ -241,24 +242,23 @@ export async function submitStealthPaymentWithEip5792(
           }
         ]
       });
-      const batchId = extractBatchId(sendRes);
+      batchId = extractBatchId(sendRes);
+    } catch (err) {
+      if (!isUnsupportedRpcMethodError(err)) {
+        throw err;
+      }
+      // Only a refusal of wallet_sendCalls itself may fall through to sequential sends.
+    }
+    if (batchId !== undefined) {
+      // The batch is already with the wallet. Any error from here on must surface
+      // and must never trigger the sequential path, or the payment would be sent twice.
       const txHashes = await pollCallsStatus(
         provider,
         batchId,
         params.pollIntervalMs ?? 50,
         params.maxPolls ?? 40
       );
-      return {
-        mode: "eip5792",
-        batchId,
-        txHashes,
-        calls
-      };
-    } catch (err) {
-      if (!isUnsupportedRpcMethodError(err)) {
-        throw err;
-      }
-      // Fall through to sequential eth_sendTransaction if wallet rejects wallet_sendCalls
+      return { mode: "eip5792", batchId, txHashes, calls };
     }
   }
 
