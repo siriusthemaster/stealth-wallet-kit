@@ -249,6 +249,28 @@ export function abiEncodeGatewayResponse(
   return bytesToHex(body);
 }
 
+const UINT64_MAX = (1n << 64n) - 1n;
+
+function readWordAsSafeInt(body: Uint8Array, at: number, what: string): number {
+  if (at < 0 || at + 32 > body.length) {
+    throw new Error(`Gateway response ${what} is out of bounds.`);
+  }
+  const v = wordToUint256(body.subarray(at, at + 32));
+  if (v > BigInt(body.length)) {
+    throw new Error(`Gateway response ${what} is out of bounds.`);
+  }
+  return Number(v);
+}
+
+function readDynamicBytes(body: Uint8Array, offset: number, what: string): Uint8Array {
+  const len = readWordAsSafeInt(body, offset, `${what} length`);
+  const start = offset + 32;
+  if (start + len > body.length) {
+    throw new Error(`Gateway response ${what} is truncated.`);
+  }
+  return body.subarray(start, start + len);
+}
+
 export function abiDecodeGatewayResponse(responseHex: string): {
   result: Uint8Array;
   expires: bigint;
@@ -258,13 +280,14 @@ export function abiDecodeGatewayResponse(responseHex: string): {
   if (body.length < 96) {
     throw new Error("Gateway response payload too short.");
   }
-  const resultOffset = Number(wordToUint256(body.subarray(0, 32)));
+  const resultOffset = readWordAsSafeInt(body, 0, "result offset");
   const expires = wordToUint256(body.subarray(32, 64));
-  const sigOffset = Number(wordToUint256(body.subarray(64, 96)));
-  const resultLen = Number(wordToUint256(body.subarray(resultOffset, resultOffset + 32)));
-  const sigLen = Number(wordToUint256(body.subarray(sigOffset, sigOffset + 32)));
-  const result = body.subarray(resultOffset + 32, resultOffset + 32 + resultLen);
-  const signature = body.subarray(sigOffset + 32, sigOffset + 32 + sigLen);
+  if (expires > UINT64_MAX) {
+    throw new Error("Gateway response expiry exceeds uint64.");
+  }
+  const sigOffset = readWordAsSafeInt(body, 64, "signature offset");
+  const result = readDynamicBytes(body, resultOffset, "result");
+  const signature = readDynamicBytes(body, sigOffset, "signature");
   return { result, expires, signature };
 }
 
@@ -275,11 +298,18 @@ export function verifyGatewayResponse(params: {
   responseHex: string;
   authorizedSigners: readonly string[];
   nowSeconds?: number;
+  /** When set, a response valid for longer than this many seconds from now is refused. */
+  maxValiditySeconds?: number;
 }): { metaAddress: string; expires: bigint; signer: string } {
   const { result, expires, signature } = abiDecodeGatewayResponse(params.responseHex);
   const now = BigInt(params.nowSeconds ?? Math.floor(Date.now() / 1000));
   if (now > expires) {
     throw new Error(`Gateway signature expired at ${expires.toString()} (now=${now.toString()}).`);
+  }
+  if (params.maxValiditySeconds !== undefined && expires - now > BigInt(params.maxValiditySeconds)) {
+    throw new Error(
+      `Gateway response validity exceeds the allowed ${params.maxValiditySeconds} seconds.`
+    );
   }
   const digest = computeResolutionDigest({
     chainId: params.chainId,

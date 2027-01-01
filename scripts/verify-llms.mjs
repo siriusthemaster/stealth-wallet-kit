@@ -68,10 +68,13 @@ const hygieneFiles = [
   "packages/widget/src/eip5792.ts",
   "packages/widget/src/flow.ts",
   "packages/widget/src/widget.ts",
+  "packages/widget/src/watch-only.ts",
+  "packages/widget/src/sweep.ts",
   "packages/ccip-resolver/contracts/StealthOffchainResolver.sol",
   "packages/ccip-resolver/src/eip712.ts",
   "packages/ccip-resolver/src/gateway.ts",
   "packages/ccip-resolver/src/client.ts",
+  "packages/ccip-resolver/src/verified-resolution.ts",
   "packages/offline-html/src/offline-app.ts"
 ];
 

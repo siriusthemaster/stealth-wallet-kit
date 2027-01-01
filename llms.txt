@@ -11,12 +11,20 @@
 - packages/widget/src/rpc.ts
 - packages/widget/src/eip5792.ts
 - packages/widget/src/flow.ts
+- packages/widget/src/treasury.ts
+- packages/widget/src/batch-tracker.ts
+- packages/widget/src/hybrid.ts
+- packages/widget/src/payment-request.ts
+- packages/widget/src/request-session.ts
+- packages/widget/src/watch-only.ts
+- packages/widget/src/sweep.ts
 - packages/widget/src/widget.ts
 - packages/widget/src/index.ts
 - packages/ccip-resolver/contracts/StealthOffchainResolver.sol
 - packages/ccip-resolver/src/eip712.ts
 - packages/ccip-resolver/src/gateway.ts
 - packages/ccip-resolver/src/client.ts
+- packages/ccip-resolver/src/verified-resolution.ts
 - packages/ccip-resolver/src/index.ts
 - packages/offline-html/src/offline-app.ts
 - packages/offline-html/scripts/build-offline.mjs
@@ -41,6 +49,12 @@
 - encodeErc20TransferCalldata
 - supportsEip5792AtomicBatch
 - submitStealthPaymentWithEip5792
+- TreasuryPayoutSession
+- buildTreasuryReview
+- checkTreasuryBatchCapability
+- validateTreasuryPayments
+- formatTreasuryReview
+- TreasuryStatusLine
 - MonotonicStatusLine
 - MonotonicStatusError
 - DualFinishPaymentController
@@ -62,6 +76,9 @@
 - dnsDecodeName
 - StealthCcipGateway
 - StealthCcipClient
+- VerifiedMetaAddressResolver
+- ResolutionStatusLine
+- deriveAddressForDisplay
 
 ## Contracts: packages/ccip-resolver/contracts/StealthOffchainResolver.sol
 - StealthOffchainResolver
@@ -72,6 +89,48 @@
 - domainSeparator
 - supportsInterface
 
+## Exports: packages/widget/src/batch-tracker.ts
+- BatchTracker
+- BatchView
+- BatchStatusLine
+- mapCallsStatus
+- isDefiniteSendRejection
+- defaultBatchLock
+
+## Exports: packages/widget/src/payment-request.ts
+- createPaymentRequest
+- verifyPaymentRequest
+- derivePaymentRequestAddress
+- serializePaymentRequest
+- paymentRequestToFile
+- readRequestFile
+- DEFAULT_REQUEST_SCHEME
+
+## Exports: packages/widget/src/request-session.ts
+- PaymentRequestSession
+- RequestStatusLine
+
+## Exports: packages/widget/src/watch-only.ts
+- WatchOnlySession
+- WatchStatusLine
+- WatchOnlyError
+- WATCH_ONLY_REASON
+- parseWatchKey
+- formatWatchKey
+- parseAnnouncementLog
+- announcementBelongsTo
+- decodeIndex
+- watchIndexStorageKey
+- clearAllWatchIndexes
+- renderWatchOnlyHtml
+
+## Exports: packages/widget/src/hybrid.ts
+- HYBRID_SUITES
+- generateHybridKeys
+- deriveHybridStealthAddress
+- checkHybridAnnouncement
+- computeHybridStealthPrivateKey
+
 ## Commands
 - pnpm run build:offline
 - pnpm run typecheck
@@ -79,3 +138,11 @@
 - pnpm run test:sol
 - pnpm run verify:llms
 - pnpm test
+
+## Exports: packages/widget/src/sweep.ts
+- buildSweepPlan
+- formatSweepReview
+- SweepSession
+- SweepLedger
+- SweepStatusLine
+- RelayRefusedError

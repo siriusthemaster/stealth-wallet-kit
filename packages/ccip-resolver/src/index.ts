@@ -34,3 +34,17 @@ export {
   type OffchainLookupParams,
   type StealthCcipClientOptions
 } from "./client.js";
+
+export {
+  ResolutionStatusLine,
+  VerifiedMetaAddressResolver,
+  deriveAddressForDisplay,
+  type ChainEventSource,
+  type ResolutionFailureCode,
+  type ResolutionOutcome,
+  type ResolutionRefreshEvent,
+  type ResolutionStatus,
+  type ResolutionStorage,
+  type VerifiedResolution,
+  type VerifiedResolverOptions
+} from "./verified-resolution.js";
